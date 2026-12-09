@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Protótipo: velocidade de reprodução no YouTube</title>
+<meta name="claude:search" content="Protótipo interativo acadêmico que simula a página de reprodução de vídeo do YouTube na web. Compara a interface atual (velocidade escondida no menu de configurações) com a proposta (botão de velocidade direto na barra do player). Tem tema claro e escuro, contador de cliques e atalhos de teclado. Lembra um mockup de player de vídeo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff;--fg:#0f0f0f;--fg2:#606060;--sf:#f2f2f2;--ln:#e5e5e5;--ac:#065fd4;--hl:#e8f0fe;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0f0f;--fg:#f1f1f1;--fg2:#aaa;--sf:#272727;--ln:#3f3f3f;--ac:#3ea6ff;--hl:#0b2a40;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0f0f;--fg:#f1f1f1;--fg2:#aaa;--sf:#272727;--ln:#3f3f3f;--ac:#3ea6ff;--hl:#0b2a40;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid #3ea6ff;outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.top{display:flex;align-items:center;gap:16px;padding:8px 16px;height:56px}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}.ib:hover{background:var(--sf)}
+.logo{display:flex;align-items:center;gap:4px;font-weight:700;font-size:18px;letter-spacing:-.5px}
+.lg{width:30px;height:21px;background:#f00;border-radius:6px;display:grid;place-items:center}.lg svg{width:12px;height:12px;fill:#fff;stroke:none}
+.srch{flex:1;max-width:560px;margin:0 auto;display:flex}
+.srch input{flex:1;min-width:0;height:40px;padding:0 16px;border:1px solid var(--ln);border-radius:20px 0 0 20px;background:var(--bg);color:var(--fg);font:inherit}
+.srch button{width:64px;height:40px;border:1px solid var(--ln);border-left:0;border-radius:0 20px 20px 0;background:var(--sf);display:grid;place-items:center}
+.av{width:32px;height:32px;border-radius:50%;background:#8a4baf;color:#fff;display:grid;place-items:center;font-weight:500}
+.proto{margin:0 24px 12px;padding:10px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.proto p{margin:0}.seg{display:flex;border:1px solid var(--ln);border-radius:18px;overflow:hidden}
+.seg button{padding:7px 14px;font-weight:500}.seg button[aria-pressed="true"]{background:var(--ac);color:#fff}
+.chip{padding:6px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--bg)}.chip:hover{background:var(--hl)}
+#msg{flex-basis:100%;color:var(--ac);font-weight:500;min-height:1.4em}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:0 24px 32px;max-width:1400px;margin:0 auto}
+.pl{position:relative}
+.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 30% 40%,#e9b872 0,#b9763a 35%,#3a2412 80%);cursor:pointer;color:#fff}
+.vt{position:absolute;left:24px;top:20px;font-size:clamp(16px,3vw,32px);font-weight:700;text-shadow:0 2px 8px #0008}
+.big{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:#000a;display:grid;place-items:center}.big[hidden]{display:none}.big svg{fill:#fff;stroke:none;width:30px;height:30px}
+.cap{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;background:#000c;padding:4px 10px;border-radius:4px;font-size:clamp(12px,1.8vw,18px);text-align:center;max-width:80%}
+.ctl{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 4px;background:linear-gradient(transparent,#000b);color:#fff;z-index:2}
+.pr{height:4px;background:#fff4;border-radius:2px;margin:0 0 4px}.pr i{display:block;height:100%;width:0;background:#f00;border-radius:2px}
+.row{display:flex;align-items:center;gap:4px;height:48px}
+.row .ib{color:#fff;width:48px;height:48px}.row .ib:hover{background:#fff2}
+.tm{font-size:13px;margin-left:4px;white-space:nowrap}.sp1{flex:1}
+.ccb{font-weight:700;font-size:13px;border:2px solid #fff;border-radius:4px;padding:1px 4px;line-height:1.1}.ccb[aria-pressed="false"]{opacity:.7}
+.wr{position:relative}
+[data-tip]:not([aria-expanded="true"]):hover::after,[data-tip]:not([aria-expanded="true"]):focus-visible::after{content:attr(data-tip);position:absolute;bottom:56px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;font-size:12px;padding:6px 10px;border-radius:4px;white-space:nowrap;pointer-events:none;z-index:6}
+.spb{height:36px;min-width:56px;padding:0 14px;border-radius:18px;border:1px solid #fff6;color:#fff;font-weight:500;font-size:14px;margin:0 4px}
+.spb:hover{background:#fff2}.spb.on{color:#3ea6ff;border-color:#3ea6ff;background:#0b2a40}
+body[data-mode="atual"] .spw{display:none}
+.menu{position:absolute;bottom:56px;right:-8px;width:260px;max-height:min(420px,60vh);overflow:auto;background:#1c1c1ce6;backdrop-filter:blur(8px);border-radius:12px;padding:8px 0;z-index:5;color:#fff;font-size:14px}
+.menu[hidden],.menu [hidden]{display:none}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;height:36px;padding:0 16px;text-align:left}
+.menu button:hover{background:#fff2}.menu .v{margin-left:auto;color:#aaa}
+.menu .opts button i{width:20px;font-style:normal;color:#3ea6ff}
+.menu .opts button[aria-checked="true"]{color:#3ea6ff;font-weight:500;background:#0b2a40}
+.pop{right:auto;left:50%;transform:translateX(-50%);width:160px}
+.mh{border-bottom:1px solid #fff3;margin-bottom:4px;font-weight:500}
+h1{font-size:20px;margin:12px 0 8px}.meta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;color:var(--fg2)}
+.sub{background:var(--fg);color:var(--bg);border-radius:18px;padding:8px 16px;font-weight:500}
+.sg{display:flex;gap:8px;margin-bottom:12px}.th{width:168px;aspect-ratio:16/9;border-radius:8px;flex:none;position:relative}
+.th b{position:absolute;right:4px;bottom:4px;background:#000c;color:#fff;font-size:12px;padding:1px 4px;border-radius:4px;font-weight:500}
+.sg h3{margin:0 0 4px;font-size:14px;font-weight:500}.sg p{margin:0;color:var(--fg2);font-size:12px}
+.nt{grid-column:1/-1;color:var(--fg2);font-size:12px;border-top:1px solid var(--ln);padding-top:12px}
+@media (max-width:960px){.grid{grid-template-columns:1fr;padding:0 12px 24px}.proto{margin:0 12px 12px}.top .srch{display:none}.row .ib.opt{display:none}}
+</style>
+</head>
+<body data-mode="depois">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor" stroke="none"/></symbol>
+</defs></svg>
+<header class="top">
+<button class="ib" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<div class="logo"><span class="lg"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span>YouTube</div>
+<form class="srch" onsubmit="return false"><input aria-label="Pesquisar" value="receita de pão caseiro"><button aria-label="Pesquisar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></form>
+<div class="av" aria-hidden="true">P</div>
+</header>
+<section class="proto" aria-label="Painel do protótipo">
+<div class="seg" role="group" aria-label="Versão da interface"><button data-m="atual" aria-pressed="false">Atual</button><button data-m="depois" aria-pressed="true">Proposta</button></div>
+<button class="chip" id="th">Tema: automático</button>
+<p><b>Tarefa:</b> coloque a velocidade em <b>1,25×</b>.</p>
+<p>Cliques: <b id="ck">0</b> · Velocidade: <b id="cv">Normal</b></p>
+<button class="chip" id="rs">Reiniciar</button>
+<p id="msg" role="status" aria-live="polite"></p>
+</section>
+<main class="grid">
+<div>
+<div class="pl" id="pl">
+<div class="vid" id="vid"><div class="vt">Pão caseiro fofinho</div><div class="big" id="big"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></div><div class="cap" id="cap" hidden>Misture a farinha, a água e o fermento até formar uma massa lisa.</div></div>
+<div class="ctl">
+<div class="pr"><i id="bar"></i></div>
+<div class="row">
+<button class="ib" id="pp" aria-label="Reproduzir"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></button>
+<button class="ib" aria-label="Volume"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6"/></svg></button>
+<span class="tm" id="tm">0:00 / 12:32</span><span class="sp1"></span>
+<button class="ib" id="ccb" aria-pressed="false" aria-label="Legendas" data-tip="Legendas (c)"><span class="ccb" aria-pressed="false">CC</span></button>
+<div class="wr spw"><button class="spb" id="spb" aria-haspopup="menu" aria-expanded="false" data-tip="Velocidade de reprodução (Shift + &gt; ou &lt;)">1×</button>
+<div class="menu pop" id="pop" role="menu" aria-label="Velocidade de reprodução" hidden><div class="opts"></div></div></div>
+<div class="wr"><button class="ib" id="gb" aria-haspopup="menu" aria-expanded="false" aria-label="Configurações" data-tip="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.2-.8.2-1.2z"/></svg></button>
+<div class="menu" id="gm" role="menu" aria-label="Configurações" hidden>
+<div id="p1"><button role="menuitem"><span>Reprodução automática</span><span class="v">Ativada</span></button><button role="menuitem"><span>Legendas</span><span class="v">Desativadas</span></button><button role="menuitem" id="sv"><span>Velocidade de reprodução</span><span class="v" id="svv">Normal ›</span></button><button role="menuitem"><span>Qualidade</span><span class="v">Automática ›</span></button></div>
+<div id="p2" hidden><button class="mh" id="bk">‹ Velocidade de reprodução</button><div class="opts"></div></div>
+</div></div>
+<button class="ib opt" aria-label="Miniplayer"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1"/></svg></button>
+<button class="ib opt" aria-label="Modo teatro"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/></svg></button>
+<button class="ib" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div></div></div>
+<h1>Pão caseiro fofinho: receita passo a passo</h1>
+<div class="meta"><span>Cozinha da Ana · 1,2 mi de inscritos</span><button class="sub">Inscrever-se</button><span>312 mil visualizações · há 2 meses</span></div>
+</div>
+<aside aria-label="Vídeos sugeridos" id="sgs"></aside>
+<p class="nt">Protótipo acadêmico de redesign (Design de Interação). Não é um produto do YouTube; vídeo, canal e sugestões são fictícios. Atalhos: Shift + &gt; e Shift + &lt; mudam a velocidade, K reproduz/pausa, C liga as legendas, Esc fecha os menus.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const SP=[.25,.5,.75,1,1.25,1.5,1.75,2],D=752;
+let sp=1,n=0,t=0,play=false;
+const f=v=>v===1?'Normal':String(v).replace('.',',')+'×',g=v=>String(v).replace('.',',')+'×';
+const root=document.documentElement,mode=()=>document.body.dataset.mode;
+function render(){
+ $$('.opts').forEach(o=>o.innerHTML=SP.map(v=>`<button role="menuitemradio" aria-checked="${v===sp}" data-v="${v}"><i>${v===sp?'✓':''}</i>${f(v)}</button>`).join(''));
+ $('#spb').textContent=g(sp);$('#spb').classList.toggle('on',sp!==1);
+ $('#svv').textContent=f(sp)+' ›';$('#cv').textContent=f(sp);$('#ck').textContent=n;
+}
+function prog(){const m=Math.floor(t/60),s=String(Math.floor(t%60)).padStart(2,'0');$('#tm').textContent=m+':'+s+' / 12:32';$('#bar').style.width=(t/D*100)+'%'}
+function closeAll(){['#pop','#gm'].forEach(s=>$(s).hidden=true);$('#spb').setAttribute('aria-expanded','false');$('#gb').setAttribute('aria-expanded','false');$('#p1').hidden=false;$('#p2').hidden=true}
+function click(){n++;$('#ck').textContent=n}
+function setSp(v,count){
+ sp=Math.min(2,Math.max(.25,v));render();
+ if(count&&sp===1.25){$('#msg').textContent='Tarefa concluída em '+n+' cliques (versão '+(mode()==='atual'?'atual: 3 cliques esperados':'proposta: 2 cliques esperados')+').'}
+}
+function toggle(){play=!play;$('#pp').innerHTML=`<svg viewBox="0 0 24 24"><use href="#i-${play?'pause':'play'}"/></svg>`;$('#pp').setAttribute('aria-label',play?'Pausar':'Reproduzir');$('#big').hidden=play}
+function focusSel(root){const b=root.querySelector('[aria-checked="true"]');b&&b.focus()}
+$('#pp').onclick=toggle;$('#vid').onclick=()=>{closeAll();toggle()};
+setInterval(()=>{if(play){t=(t+.25*sp)%D;prog()}},250);
+function cc(){const b=$('#ccb'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.firstChild.setAttribute('aria-pressed',on);$('#cap').hidden=!on}
+$('#ccb').onclick=cc;
+$('#spb').onclick=e=>{e.stopPropagation();const o=$('#pop').hidden;closeAll();click();$('#pop').hidden=!o;$('#spb').setAttribute('aria-expanded',o);if(o)focusSel($('#pop'))};
+$('#gb').onclick=e=>{e.stopPropagation();const o=$('#gm').hidden;closeAll();click();$('#gm').hidden=!o;$('#gb').setAttribute('aria-expanded',o)};
+$('#sv').onclick=e=>{e.stopPropagation();click();$('#p1').hidden=true;$('#p2').hidden=false;focusSel($('#p2'))};
+$('#bk').onclick=e=>{e.stopPropagation();$('#p1').hidden=false;$('#p2').hidden=true};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){click();setSp(+b.dataset.v,true);closeAll();return}if(!e.target.closest('.menu'))closeAll()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){closeAll();return}
+ if(e.target.tagName==='INPUT')return;
+ const li=e.target.closest('.opts');
+ if(li&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const bs=[...li.children],i=bs.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1);bs[(i+bs.length)%bs.length].focus();return}
+ if(e.shiftKey&&(e.key==='>'||e.key==='.')){setSp(SP[Math.min(SP.indexOf(sp)+1,SP.length-1)])}
+ else if(e.shiftKey&&(e.key==='<'||e.key===',')){setSp(SP[Math.max(SP.indexOf(sp)-1,0)])}
+ else if(e.key==='k'){toggle()}else if(e.key==='c'){cc()}
+});
+$$('.seg button').forEach(b=>b.onclick=()=>{document.body.dataset.mode=b.dataset.m;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()});
+function reset(){closeAll();sp=1;n=0;$('#msg').textContent='';render()}
+$('#rs').onclick=reset;
+let tm=0;const TH=[['','automático'],['light','claro'],['dark','escuro']];
+$('#th').onclick=()=>{tm=(tm+1)%3;TH[tm][0]?root.dataset.theme=TH[tm][0]:root.removeAttribute('data-theme');$('#th').textContent='Tema: '+TH[tm][1]};
+const S=[['Pão de forno fácil em 5 passos','Cozinha da Ana','8:41','#c98d4a,#6b3f1b','540'],['Focaccia italiana para iniciantes','Mesa Aberta','14:05','#6d9b56,#2f4a24','210'],['Como fazer fermento natural','Cozinha da Ana','11:20','#d9c58a,#7a6a35','98'],['Pão de queijo mineiro crocante','Sabores do Sul','6:58','#e6b04f,#8a5a13','1,1 mi'],['5 erros ao assar pão em casa','Mesa Aberta','9:12','#b86b5a,#5a2a21','76']];
+$('#sgs').innerHTML=S.map(s=>`<div class="sg"><div class="th" style="background:linear-gradient(135deg,${s[3]})"><b>${s[2]}</b></div><div><h3>${s[0]}</h3><p>${s[1]}</p><p>${s[4].includes('mi')?s[4]:s[4]+' mil'} visualizações</p></div></div>`).join('');
+render();prog();
+</script>
+</body>
+</html>
